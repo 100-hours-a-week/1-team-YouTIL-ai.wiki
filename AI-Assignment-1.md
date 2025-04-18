@@ -101,5 +101,55 @@ til | String | 학습 내용 (Today I Learned)
 }
 </code></pre>
 </li>
+
+<li>
+<p>오류 응답 예시</p>
+400 <code>Bad Requests</code>
+<pre><code class="language-json">
+[
+  {
+    "message": "필수 입력값이 비어 있거나 공백만 포함되어 있습니다.",
+    "error_code": "EMPTY_INPUT_ERROR",
+    "data": null
+  },
+  {
+    "message": "입력된 내용이 AI 질문 생성에 적합하지 않습니다. 의미 있는 문장을 입력해주세요.",
+    "error_code": "MEANINGLESS_INPUT_ERROR",
+    "data": null
+  },
+  {
+    "message": "입력된 TIL에서 기술적인 내용을 찾을 수 없어 질문을 생성할 수 없습니다.",
+    "error_code": "NO_TECH_CONTENT_ERROR",
+    "data": null
+  },
+]
+</code></pre>
+
+500 <code>Internal Server Error</code>
+<pre><code class="language-json">
+[
+  {
+    "message": "AI 모델 응답 생성 중 오류가 발생했습니다.",
+    "error_code": "MODEL_GENERATION_ERROR",
+    "data": null
+  },
+  {
+    "message": "임베딩 처리 중 내부 오류가 발생했습니다.",
+    "error_code": "EMBEDDING_ERROR",
+    "data": null
+  },
+  {
+    "message": "AI 모델 서버와의 연결에 실패했습니다.",
+    "error_code": "MODEL_CONNECTION_ERROR",
+    "data": null
+  },
+  {
+    "message": "예상치 못한 서버 오류가 발생했습니다. 관리자에게 문의해주세요.",
+    "error_code": "UNKNOWN_SERVER_ERROR",
+    "data": null
+  }
+]
+</code></pre>
+</li>
 </ul>
 <!-- notionvc: 8651adc3-9ebd-4ce4-af4d-821cea447354 -->
