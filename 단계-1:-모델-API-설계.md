@@ -1,6 +1,6 @@
 [1팀 api 명세 Template 구글 스프레드시트](https://docs.google.com/spreadsheets/d/1rRXZYbQd_aPK2ijTWzdA6RsStcZJAy0ZxAd9_azm_j0/edit?gid=1878554884#gid=1878554884)
 
-<h1>📍Github Commit 데이터 기반 Til 생성 API</h1>
+<h1>📍Github Commit 데이터 기반 Til 생성 API📍</h1>
 <ul>
 <li>
 <p>엔드포인트: <code>POST/user/til</code></p>
@@ -75,7 +75,7 @@ patch | String
 </li>
 </ul>
 
-<h1>📍당일 Til 기반 모의 면접 질문지 생성 API (2차 MVP 서비스 출시)</h1>
+<h1>📍당일 Til 기반 모의 면접 질문지 생성 API (2차 MVP 서비스 출시)📍</h1>
 <ul>
 <li>
 <p>엔드 포인트: <code>POST/user/interview</code></p>
@@ -142,7 +142,7 @@ til | String | til 본문
 </ul>
 <!-- notionvc: 8651adc3-9ebd-4ce4-af4d-821cea447354 -->
 
-<h1>📍Tech News 요약본 생성 (3차 MVP서비스 출시)</h1>
+<h1>📍Tech News 요약본 생성 (3차 MVP서비스 출시)📍</h1>
 <ul>
 <li>
 <p>엔드포인트: <code>POST/user/news</code></p>
@@ -194,3 +194,20 @@ dd | dd
 | 400  | Bad Request              | 잘못된 입력값         |
 | 500  | Internal Server Error    | AI 서버 오류  |
 </li>
+</ul>
+
+<h3>✅ 서비스 아키텍처 API 흐름 ✅</h3>
+<div style="margin-left: 20px;">
+<pre><code class="plaintext">
+GitHub Commit
+    ↓
+[ /user/til ]
+    ↓ (생성된 TIL)
+[ /user/interview ] ← 난이도 선택 및 질문 생성
+    ↓
+클라이언트로 전달
+</br>
+기술 뉴스 입력
+    ↓
+[ /user/news ] → 요약 결과 제공
+</pre></code>
