@@ -13,8 +13,8 @@
 ## 사용 기술
 구분 | 도구 | 비고
 ---|---|-----
-base model | Qwen, Gemma, Phi | 각각 코드 해석, til 생성, 질문 생성
-vector DB | Qdrant | 추가 예정
-stack | PyTorch, LangChain, RAG, LoRA | 추가 예정
+base model | Gemma3, Phi4 | 
+vector DB | Qdrant | 
+stack | PyTorch, LangChain, RAG, LoRA | 
 serving | vLLM, Fast API |
 dev environment | GCP, Nvidia | Docker, Kubernetes
