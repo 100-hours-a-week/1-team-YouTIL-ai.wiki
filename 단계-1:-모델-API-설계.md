@@ -5,17 +5,17 @@
 <li>
 <p>엔드포인트: <code>POST/user/til</code></p>
 
-스키마 항목 | Type
--- | --
-email | String
-date | String
-repo | String
-files | List
-filepath | String
-latest_code | String
-patches | List
-commit_message | String
-patch | String
+스키마 항목 | Type | 설명
+-- | -- | --
+email | String | github 주소
+date | String | YYYY-MM-DD
+repo | String | 선택한 레포지토리
+files | List |
+&nbsp;>&nbsp;filepath | String | 파일 이름
+&nbsp;>&nbsp;latest_code | String | 코드 본문
+patches | List | 
+&nbsp;>&nbsp;commit_message | String | 커밋 메세지 
+&nbsp;>&nbsp;patch | String | 변경 사항
 </li>
 <!-- notionvc: 7981837a-4f2a-4eda-8cdd-01c365ab9dca -->
 
@@ -147,9 +147,12 @@ til | String | til 본문
 <li>
 <p>엔드포인트: <code>POST/user/news</code></p>
 
-스키마 항목 | Type
--- | --
-dd | dd
+스키마 항목 | Type | 설명
+-- | -- | --
+date | String | YYYY-MM-DD
+news | List | 
+&nbsp;>&nbsp;title | String | 뉴스 제목
+&nbsp;>&nbsp;content | String | 뉴스 본문 
 </li>
 
 <li>
