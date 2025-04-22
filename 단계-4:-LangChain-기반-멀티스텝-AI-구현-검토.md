@@ -66,3 +66,14 @@ def generate_response(til, difficulty):
         responses.append({"question": question, "answer": answer})
     return responses
 ```
+
+---
+
+## 4.단일 모델 호출 방식이 부족한 이유
+
+- 단일 호출로는 "TIL과 유사한 질문"이라는 검색 기능이 빠짐
+
+- 생성 모델에 질문까지 맡기면 정확한 난이도/문맥 반영 어려움
+
+- 추후 서비스 확장(예: 기술 태그 분류, 사용자 프로필 기반 추천 등)에 유연하지 않음
+
