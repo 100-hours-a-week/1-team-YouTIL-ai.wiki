@@ -2,7 +2,7 @@
 
 <h1>📍Github Commit 데이터 기반 Til 생성 API📍</h1>
 <div style="margin-left: 20px;">
-<h3>✔️ 엔드포인트: <code>POST/user/til</code></h3>
+<h3>✔️ 엔드포인트: <code>POST /user/til</code></h3>
 
 스키마 항목 | Type | 설명
 -- | -- | --
@@ -70,7 +70,7 @@ patches | List |
 
 <h1>📍당일 Til 기반 모의 면접 질문지 생성 API (2차 MVP 서비스 출시)📍</h1>
 <div style="margin-left: 20px;">
-  <h3>✔️ 엔드 포인트: <code>POST/user/interview</code></h3>
+  <h3>✔️ 엔드 포인트: <code>POST /user/interview</code></h3>
 
   스키마 항목 | TYPE | 설명
   -- | -- | --
@@ -131,7 +131,7 @@ patches | List |
 
 <h1>📍Tech News 요약본 생성 (3차 MVP서비스 출시)📍</h1>
 <div style="margin-left: 20px;">
-<h3>✔️ 엔드포인트: <code>POST/user/news</code></h3>
+<h3>✔️ 엔드포인트: <code>POST /user/news</code></h3>
 
 스키마 항목 | Type | 설명
 -- | -- | --
