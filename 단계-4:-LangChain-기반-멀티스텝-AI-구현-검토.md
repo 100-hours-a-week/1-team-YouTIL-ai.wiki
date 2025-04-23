@@ -1,71 +1,160 @@
-## 1. LangChain 체인 설계: 각 단계와 작동 방식
+<h2>💡 서비스 목적과 AI 추론 흐름</h2>
+<h3>✔️ 목적</h3>
+<ul>
+<li>사용자의 TIL 기반 기술 면접 질문 생성</li>
+<li>난이도 기반 질문 다양성 확보 및 사용자 맞춤화</li>
+<li>유사 질문 재사용을 통한 문맥 일관성 유지</li>
+<li>자동화된 예상 답변 생성으로 학습 효과 증대</li>
+</ul>
+<hr>
+<h2><strong>📌</strong> AI 추론 흐름도</h2>
+<pre><code>┌──────────────────────────────┐
+│ 사용자 입력 수신                 │ TIL, 날짜, 난이도
+└────────────┬─────────────────┘
+             ▼
+┌─────────────────────────────┐
+│ TIL 전처리 및 벡터 임베딩 생성    │ ← LangChain Runnable
+└────────────┬────────────────┘
+             ▼
+┌─────────────────────────────┐
+│ Qdrant 벡터DB에서 유사 질문 검색  │ ← Retriever
+│ - Top-k 관련 질문 반환          │
+└────────────┬────────────────┘
+             ▼
+┌────────────────────────────┐
+│ 검색 결과 존재 여부 확인         │ ← LangGraph
+│ - 관련 질문이 없으면 Fallback   │
+└─────┬─────────────┬────────┘
+      │             │
+      ▼             ▼
+┌──────────────┐  ┌───────────────────────┐
+│ 유사 질문 있음  │  │ 유사 질문 없음 (Fallback) │
+└────┬─────────┘  └─────────────┬─────────┘
+     ▼                          ▼
+┌──────────────────────────────────┐
+│ 면접 질문 생성 (LLM + 프롬프트)        │ ← LangChain LLMChain
+│  - 난이도 기반 분기                  │
+└─┬──────────┬────────────┬────────┘
+  │          │            │
+  ▼          ▼            ▼
+┌────────┐ ┌────────┐ ┌────────┐
+│ 기본    │ │ 중급    │ │ 고급    │
+└───┬────┘ └───┬────┘ └───┬────┘
+    │          │          │
+    └──────────┴──────────┘
+              ▼            
+┌─────────────────────────────┐
+│      질문 기반 답변 생성         │ ← LangChain LLMChain
+└────────────┬────────────────┘
+             ▼
+┌──────────────────────────────────┐
+│ 응답 포맷 구성 및 반환                │
+│  - {difficulty, question, answer}│
+└──────────────────────────────────┘
+</code></pre>
+<hr>
+<h2><strong>📌 LangChain 내 사용 도구 및 외부 리소스</strong></h2>
 
-```scss
-[사용자 입력: TIL + 난이도]
-      ↓
-[1단계] TIL 임베딩 (Embedding model: BGM3)
-      ↓
-[2단계] 벡터 검색 (Qdrant) → 유사 면접 질문 1~3개 추출
-      ↓
-[3단계] 답변 생성 (LLM: Mistral-7B) → TIL + 유사 질문 기반 답변 생성
-      ↓
-[최종 응답: {유사 질문, 답변}]
+단계 | 설명 | 사용 도구
+-- | -- | --
+TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
+유사 질문 검색 | Qdrant에서 top-k 검색 | QdrantVectorStore.as_retriever()
+질문 생성 | 유사 질문 및 TIL 기반 생성 | PromptTemplate + LLMChain
+답변 생성 | 생성된 질문 기반 응답 | PromptTemplate + LLMChain
+응답 구성 | JSON 구조화 및 변환 | RunnableMap or 커스텀 처리
 
-```
+<blockquote>
+<p>면접 질문 데이터는 GitHub, 블로그, 오픈 데이터셋 기반으로 사전 수집 후 Qdrant에 저장됨</p>
+</blockquote>
+<hr>
+<h2><strong>🧩 LangGraph 도입 필요성 및 실제 적용 방식</strong></h2>
+<p>🎯 <strong>문제 상황</strong></p>
 
----
+시나리오 | 문제점
+-- | --
+유사 질문이 없는 경우 | SequentialChain은 조건 분기가 어려워 fallback 처리가 불가능
+조건별 프롬프트 사용 | LLMChain만으로는 조건 분기를 코드 외부에서 처리해야 함
+기술 키워드 포함 시 분기 | 전용 체인을 구성하기 어렵고 로직이 분산됨
+반복 생성 시 상태 유지 | Stateless 구조로 동일 입력에 대한 흐름 유지를 구현하기 어려움
 
-## 2. 체인 내 사용 도구 및 외부 리소스
+<!-- notionvc: 7a4e6c87-1114-4fe4-8d18-15209b378237 -->
 
-| 단계             | 사용 도구                               | 설명 |
-|------------------|-----------------------------------------|------|
-| **TIL 임베딩**     | `BGM3` (`intfloat/bgm3`)                | 입력된 TIL을 벡터로 변환 |
-| **유사 질문 검색** | `Qdrant` 벡터 DB                        | 사전에 저장된 면접 질문 벡터들과 유사도 비교 |
-| **답변 생성**      | `Mistral-7B` + `LangChain` `LLMChain`   | 검색된 질문 + TIL로 정교한 답변 생성 |
-| **체인 구성**      | `LangChain`                             | 전체 흐름을 하나의 체인으로 연결 및 관리 |
+<p>🎯 <strong>LangGraph를 통한 해결</strong></p>
 
-> ❗ **면접 질문 데이터**는 사전 수집/정제되어 Qdrant에 저장됨 (예: GitHub, 블로그, 공공 데이터)
+LangGraph 기능 | 도입 이유
+-- | --
+StateGraph | 유사 질문이 없어 검색 실패 시 fallback 분기 처리
+DAG 기반 설계 | 질문 생성 → 답변 생성 → 검수 등 다단계 추론 표현 가능
+조건 노드 |  
+(e.g. add_conditional_edges()) | 질문 난이도/유사도/키워드 조건 별 프롬프트 분기 명시화
 
----
+<!-- notionvc: 8502f904-d84c-4eb2-8971-17249551526c -->
 
-## 3. LangChain 체인 정의 코드 (의사코드)
+## 🧩 LangGraph 조건 분기 설계
+
+### 📌 1. **난이도 == '상' → 고난이도 질문 체인 분기**
+
+사용자의 TIL과 함께 입력된 난이도가 '상'일 경우,
+→ 기본 체인과는 별도로 고난이도 전용 프롬프트를 사용하는 질문 생성 체인으로 분기됨.
 
 ```python
-# 모델 준비
-embedding_model = SentenceTransformer("intfloat/bgm3")
-mistral_llm = HuggingFacePipeline(pipeline=mistral_pipe)
-
-# 검색기 설정
-retriever = Qdrant(
-    collection_name="interview_questions",
-    embedding_function=embedding_model
-)
-
-# 답변 생성 체인 구성
-answer_prompt = PromptTemplate(
-    input_variables=["question", "til"],
-    template=answer_prompt_template
-)
-answer_chain = LLMChain(llm=mistral_llm, prompt=answer_prompt)
-
-# 전체 체인 실행 흐름
-def generate_response(til, difficulty):
-    retrieved_docs = retriever.similarity_search(til, k=3)  # TIL을 기준으로 검색
-    responses = []
-    for doc in retrieved_docs:
-        question = doc.payload["question"]
-        answer = answer_chain.run(question=question, til=til)
-        responses.append({"question": question, "answer": answer})
-    return responses
+def route_by_difficulty(state):
+    difficulty = state["difficulty"]
+    
+    if difficulty == "상":
+        return "advanced_generation"
+    elif difficulty == "중":
+        return "intermediate_generation"
+    else:
+        return "basic_generation"
 ```
 
----
+### 📌 2. 유사 질문 검색 실패 → `fallback` 분기 필요
 
-## 4.단일 모델 호출 방식이 부족한 이유
+사용자의 TIL을 벡터화하고 Qdrant에 top-k 유사도 검색을 요청했을 때, 다양한 상황이 발생할 수 있음:
 
-- 단일 호출로는 "TIL과 유사한 질문"이라는 검색 기능이 빠짐
+- 검색된 유사 질문 수가 0개
+- 검색 결과가 있더라도 유사도가 0.75 미만으로 낮음
 
-- 생성 모델에 질문까지 맡기면 정확한 난이도/문맥 반영 어려움
+이러한 경우에는 검색된 질문을 기반으로 질문을 생성하면 정확도가 떨어지기 때문에
 
-- 추후 서비스 확장(예: 기술 태그 분류, 사용자 프로필 기반 추천 등)에 유연하지 않음
+→ 벡터 검색을 생략하고 TIL 원문만으로 질문을 생성하는 fallback 체인으로 분기함.
 
+```python
+def route_by_search_result(state):
+    results = state["search_results"]
+    max_score = max([r.score for r in results]) if results else 0
+    
+    if len(results) == 0 or max_score < 0.75:
+        return "fallback_generation"
+    else:
+        return "contextual_generation"
+```
+
+### 📌 3. 특정 기술 키워드 포함 시 → 기술 전용 프롬프트 체인 분기
+
+사용자의 TIL 내에 사전에 정의된 기술 키워드 리스트 중 하나가 포함되어 있다면,
+
+→ 일반적인 질문 체인이 아니라, 기술 특화 프롬프트를 사용하는 별도 체인으로 분기.
+
+```python
+def route_by_keywords(state):
+    til_text = state["til"]
+    tech_keywords = ["Docker", "JWT", "TensorFlow", "PyTorch", "Kubernetes"]
+    
+    if any(keyword.lower() in til_text.lower() for keyword in tech_keywords):
+        return "tech_specialized_generation"
+    else:
+        return "general_generation"
+```
+
+<h3>📌 분기 구조 요약표</h3>
+
+조건 | 처리 방식
+-- | --
+난이도 == '상' | → 고난이도 질문 전용 체인으로 분기 (프롬프트 및 기대 응답 달라짐)
+Qdrant 유사 질문 없음 또는 유사도 < 0.75 | → fallback 체인 (검색 없이 TIL만 기반으로 질문 생성)
+TIL 내 특정 키워드 포함 | → 기술 전용 질문 프롬프트 체인으로 분기
+
+
+<!-- notionvc: c5e33ed6-2082-40d9-a2e8-b7682cc146b6 -->
