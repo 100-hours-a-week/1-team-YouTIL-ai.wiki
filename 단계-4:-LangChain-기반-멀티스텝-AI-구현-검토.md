@@ -4,7 +4,7 @@
 -- | -- | --
 LangChain | 기본 추론 체인 구성 | LLM 기반 질문/답변 생성 흐름을 정의함
 Retrieval 구조 | 유사 질문 검색 | 벡터DB를 통한 context 보강용 검색 수행
-LangGraph | 조건 기반 흐름 제어 | fallback, 난이도, 키워드 포함 여부에 따라 체인 분기
+LangGraph | 조건 기반 흐름 제어 | 난이도, 키워드 포함 여부에 따라 체인 분기
 
 ---
 
@@ -29,21 +29,21 @@ Retrievr | 유사 질문 검색 | 벡터화된 TIL을 Qdrant에서 유사 질문
 question_prompt = PromptTemplate(
     input_variables=["til", "difficulty"],
     template="""
-너는 기술 면접관이야. 아래 TIL을 바탕으로 난이도 {difficulty} 수준의 면접 질문을 생성해줘.\nTIL:\n{til}\n질문:
-"""
+		너는 기술 면접관이야. 아래 TIL을 바탕으로 난이도 {difficulty} 수준의 면접 질문을 생성해줘.\nTIL:\n{til}\n질문:
+		"""
 )
 
 # 답변 프롬프트
 answer_prompt = PromptTemplate(
     input_variables=["question"],
     template="""
-다음 질문에 대한 간단한 모범 답변을 작성해줘:\n{question}\n답변:
-"""
+		다음 질문에 대한 간단한 모범 답변을 작성해줘:\n{question}\n답변:
+		"""
 )
 
 # 체인 구성
-question_chain = LLMChain(llm=llm, prompt=question_prompt)
-answer_chain = LLMChain(llm=llm, prompt=answer_prompt)
+question_chain = LLMChain(llm=Mistral-7B, prompt=question_prompt)
+answer_chain = LLMChain(llm=Mistral-7B, prompt=answer_prompt)
 
 # 검색기 구성 (Qdrant)
 retriever = QdrantVectorStore(...).as_retriever()
@@ -75,7 +75,14 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 유사 질문이 없는 경우 | SequentialChain은 조건 분기가 어려워 fallback 처리가 불가능
 조건별 프롬프트 사용 | LLMChain만으로는 조건 분기를 코드 외부에서 처리해야 함
 기술 키워드 포함 시 분기 | 전용 체인을 구성하기 어렵고 로직이 분산됨
-반복 생성 시 상태 유지 | Stateless 구조로 동일 입력에 대한 흐름 유지를 구현하기 어려움
+
+<p>🎯 LangGraph를 통한 해결</p>
+
+LangGraph 기능 | 도입 이유
+-- | --
+StateGraph | 유사 질문이 없어 검색 실패 시 fallback 분기 처리
+DAG 기반 설계 | 질문 생성 → 답변 생성 → 요약 등 다단계 추론 표현 가능
+조건 노드 (e.g. add_conditional_edges()) | 질문 난이도/유사도/키워드 조건 별 프롬프트 분기 명시화
 
 
 ## 🧩 LangGraph 흐름 예시 코드
