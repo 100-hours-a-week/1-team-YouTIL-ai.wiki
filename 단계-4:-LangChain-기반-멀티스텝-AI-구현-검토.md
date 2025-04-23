@@ -93,13 +93,13 @@ from langgraph.graph import StateGraph
 graph = StateGraph()
 
 # 노드 선언
-graph.add_node("embedding", run_embedding)
-graph.add_node("search", search_qdrant)
-graph.add_node("route", route_by_score)
-graph.add_node("fallback_generation", fallback_chain)
-graph.add_node("contextual_generation", contextual_chain)
-graph.add_node("answer_generation", answer_chain)
-graph.add_node("format", format_output)
+graph.add_node("embedding", run_embedding) # TIL 벡터화
+graph.add_node("search", search_qdrant) # 유사 질문 검색
+graph.add_node("route", route_by_score) # 유사도 점수나 조건에 따라 흐름 판단
+graph.add_node("fallback_generation", fallback_chain) # 유사 질문이 없을 경우 대체 체인
+graph.add_node("contextual_generation", contextual_chain) # 유사 질문 있을 경우 체인
+graph.add_node("answer_generation", answer_chain) # 답변 생성 체인
+graph.add_node("format", format_output) # 응답 포멧
 
 # 조건 분기
 graph.add_conditional_edges("route", {
@@ -111,6 +111,7 @@ graph.add_conditional_edges("route", {
 graph.set_entry_point("embedding")
 graph.add_edge("embedding", "search")
 graph.add_edge("search", "route")
+# 유사질문이 있든 없든 질문 생성이 끝나면 답변 생성으로 넘어감
 graph.add_edge("contextual_generation", "answer_generation")
 graph.add_edge("fallback_generation", "answer_generation")
 graph.add_edge("answer_generation", "format")
