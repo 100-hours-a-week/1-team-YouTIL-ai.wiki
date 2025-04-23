@@ -3,15 +3,15 @@
 기술 | 역할 | 요약
 -- | -- | --
 LangChain | 기본 추론 체인 구성 | LLM 기반 질문/답변 생성 흐름을 정의함
-Retrieval 구조 | 유사 질문 검색 | Qdrant를 통한 context 보강용 검색 수행
+Retrieval 구조 | 유사 질문 검색 | 벡터DB를 통한 context 보강용 검색 수행
 LangGraph | 조건 기반 흐름 제어 | fallback, 난이도, 키워드 포함 여부에 따라 체인 분기
 
-<!-- notionvc: 82dce453-1ff3-4eb1-997d-c43f3a398da3 -->
+---
 
 <h2>📌 LangChain 기반 추론 구조</h2>
 <h3>✔️ 사용 이유</h3>
 <ul>
-<li>LLM을 통한 텍스트 생성 흐름을 <strong>프롬프트 단위로 명확히 분리</strong>하고, 재사용 가능한 구조로 구성 가능</li>
+<li>LLM을 통한 텍스트 생성 흐름을 프롬프트 단위로 명확히 분리하고, 재사용 가능한 구조로 구성 가능</li>
 <li>체인 단위로 구성하여, 질문 생성과 답변 생성을 각각 독립적으로 설계할 수 있음</li>
 </ul>
 <h3>✔️구성 체인 종류</h3>
@@ -19,10 +19,8 @@ LangGraph | 조건 기반 흐름 제어 | fallback, 난이도, 키워드 포함 
 체인 유형 | 사용 목적 | 설명
 -- | -- | --
 LLMChain | 질문/답변 생성 | 프롬프트 기반 질문 생성 / 답변 생성에 사용
-RetrievalChain | TIL → 유사 질문 검색 | 벡터화된 TIL을 Qdrant에서 유사 질문 검색에 활용
+Retrievr | 유사 질문 검색 | 벡터화된 TIL을 Qdrant에서 유사 질문 검색에 활용
 
-<hr>
-<!-- notionvc: f82f82a3-b0d4-400c-8ec5-b440187c952e -->
 
 ## **📌** 체인 정의 **코드 예시**
 
@@ -66,8 +64,8 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 <blockquote>
 <p>면접 질문 데이터는 GitHub, 블로그, 오픈 데이터셋 기반으로 사전 수집 후 Qdrant에 저장됨</p>
 </blockquote>
+
 <hr>
-<!-- notionvc: 8c5fcd39-c33e-4d9b-a112-daa51b6e61a4 -->
 
 <h2><strong>🧩 LangGraph 도입 필요성 및 실제 적용 방식</strong></h2>
 <p>🎯 <strong>문제 상황</strong></p>
@@ -79,8 +77,6 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 기술 키워드 포함 시 분기 | 전용 체인을 구성하기 어렵고 로직이 분산됨
 반복 생성 시 상태 유지 | Stateless 구조로 동일 입력에 대한 흐름 유지를 구현하기 어려움
 
-<hr>
-<!-- notionvc: bafcda11-dcae-417e-8881-73c1dd50a350 -->
 
 ## **🧩 LangGraph 흐름 예시 코드**
 
@@ -113,10 +109,8 @@ graph.add_edge("fallback_generation", "answer_generation")
 graph.add_edge("answer_generation", "format")
 ```
 
-<hr>
-<!-- notionvc: bafcda11-dcae-417e-8881-73c1dd50a350 -->
 
-## 🧩 LangGraph 조건 분기 설계
+## 🧩 LangGraph를 활용한 조건 분기 구조
 
 ### 1. **난이도 == '상' → 고난이도 질문 체인 분기**
 
@@ -182,8 +176,9 @@ def route_by_keywords(state):
 Qdrant 유사 질문 없음 또는 유사도 < 0.75 | → fallback 체인 (검색 없이 TIL만 기반으로 질문 생성)
 TIL 내 특정 키워드 포함 | → 기술 전용 질문 프롬프트 체인으로 분기
 
-<hr>
-<!-- notionvc: e3c48733-a9ac-4069-97f2-cbca1f2cd017 -->
+
+---
+
 
 ## **📌 전체** AI 추론 흐름도
 
