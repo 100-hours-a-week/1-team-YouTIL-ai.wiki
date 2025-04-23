@@ -8,7 +8,8 @@
 </ul>
 <hr>
 <h2><strong>📌</strong> AI 추론 흐름도</h2>
-<pre><code>┌──────────────────────────────┐
+<pre><code>
+┌──────────────────────────────┐
 │ 사용자 입력 수신                 │ TIL, 날짜, 난이도
 └────────────┬─────────────────┘
              ▼
@@ -57,11 +58,11 @@
 
 단계 | 설명 | 사용 도구
 -- | -- | --
-TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
-유사 질문 검색 | Qdrant에서 top-k 검색 | QdrantVectorStore.as_retriever()
-질문 생성 | 유사 질문 및 TIL 기반 생성 | PromptTemplate + LLMChain
-답변 생성 | 생성된 질문 기반 응답 | PromptTemplate + LLMChain
-응답 구성 | JSON 구조화 및 변환 | RunnableMap or 커스텀 처리
+TIL → 임베딩 | BGE-m3 기반 벡터화 | `OllamaEmbeddings` + `RunnableMap`
+유사 질문 검색 | Qdrant에서 top-k 검색 | `QdrantVectorStore.as_retriever()`
+질문 생성 | 유사 질문 및 TIL 기반 생성 | `PromptTemplate` + `LLMChain`
+답변 생성 | 생성된 질문 기반 응답 | `PromptTemplate` + `LLMChain`
+응답 구성 | JSON 구조화 및 변환 | `RunnableMap` or 커스텀 처리
 
 <blockquote>
 <p>면접 질문 데이터는 GitHub, 블로그, 오픈 데이터셋 기반으로 사전 수집 후 Qdrant에 저장됨</p>
@@ -72,8 +73,8 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 
 시나리오 | 문제점
 -- | --
-유사 질문이 없는 경우 | SequentialChain은 조건 분기가 어려워 fallback 처리가 불가능
-조건별 프롬프트 사용 | LLMChain만으로는 조건 분기를 코드 외부에서 처리해야 함
+유사 질문이 없는 경우 | `SequentialChain`은 조건 분기가 어려워 fallback 처리가 불가능
+조건별 프롬프트 사용 | `LLMChain`만으로는 조건 분기를 코드 외부에서 처리해야 함
 기술 키워드 포함 시 분기 | 전용 체인을 구성하기 어렵고 로직이 분산됨
 반복 생성 시 상태 유지 | Stateless 구조로 동일 입력에 대한 흐름 유지를 구현하기 어려움
 
@@ -83,10 +84,9 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 
 LangGraph 기능 | 도입 이유
 -- | --
-StateGraph | 유사 질문이 없어 검색 실패 시 fallback 분기 처리
+`StateGraph` | 유사 질문이 없어 검색 실패 시 fallback 분기 처리
 DAG 기반 설계 | 질문 생성 → 답변 생성 → 검수 등 다단계 추론 표현 가능
-조건 노드 |  
-(e.g. add_conditional_edges()) | 질문 난이도/유사도/키워드 조건 별 프롬프트 분기 명시화
+조건 노드 (e.g. `add_conditional_edges()`)| 질문 난이도/유사도/키워드 조건 별 프롬프트 분기 명시화
 
 <!-- notionvc: 8502f904-d84c-4eb2-8971-17249551526c -->
 
