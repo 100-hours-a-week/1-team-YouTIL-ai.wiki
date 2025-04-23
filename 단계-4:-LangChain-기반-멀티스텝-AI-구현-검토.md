@@ -22,7 +22,7 @@ LLMChain | 질문/답변 생성 | 프롬프트 기반 질문 생성 / 답변 생
 Retrievr | 유사 질문 검색 | 벡터화된 TIL을 Qdrant에서 유사 질문 검색에 활용
 
 
-## **📌** 체인 정의 **코드 예시**
+## 📌 체인 정의 코드 예시
 
 ```python
 # 질문 프롬프트
@@ -50,7 +50,7 @@ retriever = QdrantVectorStore(...).as_retriever()
 results = retriever.similarity_search(til, k=3)
 ```
 
-<h2><strong>📌 LangChain 내 사용 도구 및 외부 리소스</strong></h2>
+<h2>📌 LangChain 내 사용 도구 및 외부 리소스</h2>
 
 단계 | 설명 | 사용 도구
 -- | -- | --
@@ -67,8 +67,8 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 
 <hr>
 
-<h2><strong>🧩 LangGraph 도입 필요성 및 실제 적용 방식</strong></h2>
-<p>🎯 <strong>문제 상황</strong></p>
+<h2>🧩 LangGraph 도입 필요성 및 실제 적용 방식</h2>
+<p>🎯 문제 상황</p>
 
 시나리오 | 문제점
 -- | --
@@ -78,7 +78,7 @@ TIL → 임베딩 | BGE-m3 기반 벡터화 | OllamaEmbeddings + RunnableMap
 반복 생성 시 상태 유지 | Stateless 구조로 동일 입력에 대한 흐름 유지를 구현하기 어려움
 
 
-## **🧩 LangGraph 흐름 예시 코드**
+## 🧩 LangGraph 흐름 예시 코드
 
 ```python
 from langgraph.graph import StateGraph
@@ -112,9 +112,10 @@ graph.add_edge("answer_generation", "format")
 
 ## 🧩 LangGraph를 활용한 조건 분기 구조
 
-### 1. **난이도 == '상' → 고난이도 질문 체인 분기**
+### 1. 난이도 == '상' → 고난이도 질문 체인 분기
 
 사용자의 TIL과 함께 입력된 난이도가 '상'일 경우,
+
 → 기본 체인과는 별도로 고난이도 전용 프롬프트를 사용하는 질문 생성 체인으로 분기됨.
 
 ```python
@@ -153,7 +154,7 @@ def route_by_search_result(state):
 
 ### 3. 특정 기술 키워드 포함 시 → 기술 전용 프롬프트 체인 분기
 
-사용자의 TIL 내에 사전에 정의된 기술 키워드 리스트 중 하나가 포함되어 있다면,
+사용자의 TIL 내에 사전에 정의된 기술 키워드 리스트 중 하나가 포함되어 있다면
 
 → 일반적인 질문 체인이 아니라, 기술 특화 프롬프트를 사용하는 별도 체인으로 분기.
 
@@ -180,7 +181,7 @@ TIL 내 특정 키워드 포함 | → 기술 전용 질문 프롬프트 체인�
 ---
 
 
-## **📌 전체** AI 추론 흐름도
+## 📌 전체 AI 추론 흐름도
 
 ```
 ┌──────────────────────────────┐
