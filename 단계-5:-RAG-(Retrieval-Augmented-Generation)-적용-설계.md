@@ -82,14 +82,32 @@ Prompt 구성 예시
 retrieved_questions = retriever.invoke(user_til)
 retrieved_str = "\n".join([f"- {q['question']}" for q in retrieved_questions])
 
-prompt = f"""
-[사용자 TIL]
-{user_til}
+prompt = 
+f"""
+당신은 사용자의 기술 학습 기록을 바탕으로, 기술 면접에 적합한 질문과 답변을 생성하는 AI입니다.
 
-[관련 면접 질문]
-{retrieved_str}
+아래 정보를 참고하여,
+- 먼저 하나의 면접 질문을 만들고
+- 그 다음 해당 질문에 대한 답변을 작성해주세요.
 
-위 내용을 참고하여, 사용자의 TIL과 연관된 기술 면접 질문 1개와 그에 대한 모범 답변을 생성하세요.
+※ 난이도에 따라 질문과 답변의 깊이를 조절하세요:
+- 난이도 "상": 깊은 기술 이해와 실무 경험 기반 질문
+- 난이도 "중": 개념적 이해를 묻는 질문
+- 난이도 "하": 기본 개념을 묻는 질문
+
+---
+[TIL 본문] {til_content}
+
+[관련 유사 질문 리스트]
+- {similar_question_1}
+- {similar_question_2}
+- {similar_question_3}
+
+[선택한 난이도] {difficulty}
+
+---
+출력 형식:     Question: {면접 질문 한 개}
+             Answer: {해당 질문에 대한 모범 답변}
 """
 ```
 
