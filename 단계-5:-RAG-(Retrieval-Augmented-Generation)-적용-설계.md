@@ -27,6 +27,22 @@
 임베딩 모델 | BGE-M3-small | 텍스트 의미 임베딩 | 다양한 도메인 적응성, 한국어/영어 혼합 대응
 생성 모델 | Mistral-7B-Instruct | 질문/답변 생성 | 중간 규모로 속도와 품질 균형, vLLM 최적화 가능
 
+사전 수집된 질문 데이터 </br>
+
+https://github.com/zzsza/Datascience-Interview-Questions?tab=readme-ov-file#%EB%B6%84%EC%84%9D-%EC%9D%BC%EB%B0%98
+https://github.com/boost-devs/ai-tech-interview?tab=readme-ov-file
+
+```python
+{'question': 'ROC 커브에 대해 설명해주실 수 있으신가요?', 'category': '머신러닝'}
+{'question': '여러분이 서버를 100대 가지고 있습니다. 이때 인공신경망보다 Random Forest를 써야하는 이유는 뭘까요?', 'category': '머신러닝'}
+{'question': 'K-means의 대표적 의미론적 단점은 무엇인가요? (계산량 많다는것 말고)', 'category': '머신러닝'}
+{'question': 'L1, L2 정규화에 대해 설명해주세요', 'category': '머신러닝'}
+{'question': '50개의 작은 의사결정 나무는 큰 의사결정 나무보다 괜찮을까요? 왜 그렇게 생각하나요?', 'category': '머신러닝'}
+{'question': '스팸 필터에 로지스틱 리그레션을 많이 사용하는 이유는 무엇일까요?', 'category': '머신러닝'}
+{'question': 'OLS(ordinary least squre) regression의 공식은 무엇인가요?', 'category': '머신러닝'}
+{'question': '딥러닝은 무엇인가요? 딥러닝과 머신러닝의 차이는?', 'category': '딥러닝 일반'}
+{'question': '왜 갑자기 딥러닝이 부흥했을까요?', 'category': '딥러닝 일반'}
+```
 
 <h2> 📌 검색 및 LLM 통합 방식 구현</h2>
 
