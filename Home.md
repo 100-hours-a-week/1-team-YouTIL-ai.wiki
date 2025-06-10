@@ -16,6 +16,7 @@
 > - [MVP 개발](#개발-MVP)
 >   - [Monitoring Infra 구축](./MVP-Monitoring:Prometheus-Grafana-dashboard-연동)
 >   - [VectorDB 구축(Qdrant)](./GCP-VM-구성(Qdrant))
+>   - [LLM as a Judge 평가 결과 MySQL DB 구축](./til-MySQL-Auto-Pipeline)
 
 ## 사용 기술
 구분 | 도구 | 비고
