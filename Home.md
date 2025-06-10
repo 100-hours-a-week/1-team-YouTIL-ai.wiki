@@ -14,7 +14,7 @@
 >   - [서비스 인프라 확장성과 모니터링 설계](./단계-7:-서비스-인프라-확장성과-모니터링-설계)
 >   - [최종 통합 설계 및 회고](./단계-8:-최종-통합-설계-및-회고)
 > - [MVP 개발](#개발-MVP)
->   - [최종 통합 설계 및 회고](./MVP-Monitoring:Prometheus + Grafana dashboard 연동)
+>   - [Monitoring Infra 구축](./MVP-Monitoring:Prometheus-Grafana-dashboard-연동)
 
 ## 사용 기술
 구분 | 도구 | 비고
